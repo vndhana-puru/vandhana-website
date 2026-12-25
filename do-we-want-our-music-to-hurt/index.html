@@ -290,7 +290,7 @@
         <div data-specaxis="l" data-specchrome="1" style="position: absolute; left: 0; right: 50%; top: 86%; height: 5px; background: rgba(244,242,239,0.85); transform-origin: 100% 50%; transform: scaleX(0);"></div>
         <div data-specaxis="r" data-specchrome="1" style="position: absolute; left: 50%; right: 0; top: 86%; height: 5px; background: rgba(244,242,239,0.85); transform-origin: 0% 50%; transform: scaleX(0);"></div>
         <div data-baltop="1" style="position: absolute; left: 50%; top: 0; transform: translate(-50%, -100%); margin-top: -10px; white-space: nowrap; text-align: center; font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(244,242,239,0.6); opacity: 0; transition: opacity 0.45s ease;">76 albums</div>
-        <div data-balcount="1" style="position: absolute; left: 50%; top: 86%; transform: translate(-50%, 0); margin-top: 12px; white-space: nowrap; text-align: center; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: rgba(244,242,239,0.5); opacity: 0; transition: opacity 0.45s ease;">DWELLING = ESCAPING</div>
+        <div data-balcount="1" style="position: absolute; left: 50%; top: 86%; transform: translate(-50%, 0); margin-top: 12px; white-space: nowrap; text-align: center; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; color: rgba(244,242,239,0.5); opacity: 0; transition: opacity 0.45s ease;">ESCAPING = DWELLING</div>
         <div data-specend="l" style="position: absolute; left: 50%; top: 86%; margin-top: 42px; transform: translate(-100%, 0); padding-right: 16px; white-space: nowrap; font-family: Inter, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #ffd23f; opacity: 0; transition: opacity 0.45s ease;">◀ PURE ESCAPERS</div>
         <div data-specend="r" style="position: absolute; left: 50%; top: 86%; margin-top: 42px; transform: translate(0, 0); padding-left: 16px; white-space: nowrap; font-family: Inter, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #ff2fd6; opacity: 0; transition: opacity 0.45s ease;">PURE DWELLERS ▶</div>
         <sc-for list="{{ specTicks }}" as="t" hint-placeholder-count="5">
@@ -3898,10 +3898,11 @@ class Component extends DCLogic {
     this._ambOn = true;
     this._ambScreen = null;
     // track was picked + buffered at mount by ambWarm — don't re-pick (that would
-    // discard the preloaded track and fetch a new one cold). Short delay only to
-    // let the launch gesture settle; the audio is already buffered and ready.
+    // discard the preloaded track and fetch a new one cold). Call play() synchronously
+    // here so it runs inside the user gesture's call stack; a setTimeout delay breaks
+    // Safari's autoplay policy and the promise is silently rejected.
     if (this._ambI === undefined) this.ambPick();
-    setTimeout(() => this.ambPlay(0), 120);
+    this.ambPlay(0);
     this.lockScroll(false);
     clearTimeout(this._cueT);
     const armCue = () => {
